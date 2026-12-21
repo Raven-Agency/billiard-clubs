@@ -1,9 +1,18 @@
-/* The fixed navigation occupies its own readable strip, independently of the scenes. */
+/* Keep the fixed navigation above the scenes without painting over the opening frame. */
 :root { --club-bar: clamp(62px, 5.2vw, 82px); scroll-padding-top: calc(var(--club-bar) + 10px); }
 #club-header {
   position: fixed; inset: 0 0 auto; z-index: 8;
   min-height: var(--club-bar); padding-block: 6px;
-  background: rgb(9 12 15 / .95); border-bottom: 1px solid rgb(255 255 255 / .12);
+  background: transparent; border-bottom: 1px solid transparent;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+#club-header[data-scrolled] {
+  background: rgb(9 12 15 / .95); border-bottom-color: rgb(255 255 255 / .12);
+}
+#club-header:not([data-scrolled]) {text-shadow:0 1px 3px #000,0 1px 8px #000;}
+#club-header:not([data-scrolled]) > :is(.brand,.menu-toggle,.pill) .icon {filter:drop-shadow(0 1px 3px #000);}
+@media (prefers-reduced-motion: reduce) {
+  #club-header {transition:none;}
 }
 .brand .club-name {
   font: 500 clamp(15px,1.35vw,25px)/1.04 var(--display),sans-serif;
@@ -23,19 +32,26 @@
   #games .macro .sphere { left: 18%; bottom: 11%; width: clamp(94px,min(22vw,29svh),310px); }
   #games > .note { left:45%; bottom: clamp(20px,7svh,76px); }
   #when {
-    min-height: 100svh; padding-block: max(calc(var(--club-bar) + 24px),15svh) max(84px,13svh);
-    align-content: space-between; grid-template-columns: minmax(0,1fr) auto;
+    min-height: 100svh; padding-block: max(calc(var(--club-bar) + 16px),12svh);
+    align-content: center; grid-template-columns: minmax(0,68.7%) minmax(0,1fr);
+    gap: clamp(14px,2vw,28px);
     padding-inline: var(--rail); background-color:#101820;
   }
   #when .when-intro {padding: 0;}
   #when .when-intro h2 { width: clamp(210px,29vw,520px); }
-  #when .when-action {grid-area:2/2; margin:0; align-self:end; }
+  #when .when-action {margin:0; align-self:center;}
   #when .when-action p {max-width:22ch; font-size:clamp(16px,1.2vw,22px);}
   #when > .note {bottom: clamp(20px,6svh,67px);}
   #when .street {width:max(100%,180svh);left:50%;translate:-50% 0;bottom:-1%;}
-  #when .dusk-shade {background:linear-gradient(180deg,rgba(4,8,13,.44),transparent 43%),linear-gradient(0deg,rgba(5,8,11,.83),transparent 46%);}
+  #when .dusk-shade {
+    background:
+      linear-gradient(90deg,rgba(4,8,13,.49),transparent 41%,transparent 61%,rgba(4,8,13,.46)),
+      linear-gradient(180deg,rgba(4,8,13,.44),transparent 43%),
+      linear-gradient(0deg,rgba(5,8,11,.83),transparent 46%);
+  }
   .book[data-sticky] :is(.macro-plate,.dusk-edge) {mask-image:none;}
 }
+#when .when-action {text-shadow:0 1px 5px #000;}
 @media (max-width:700px) {
   :root {--club-bar:60px;}
   #club-header {padding-block:5px;}
@@ -44,16 +60,21 @@
   #games .macro {height:clamp(238px,59vw,370px);}
   #games .game-scene .format-list {padding-block:clamp(25px,6vw,48px) 12px;}
   #games > .note {padding-block:12px 32px;}
-  #when {min-height:max(510px,calc(100svh - var(--club-bar)));display:flex;flex-direction:column;justify-content:flex-start;padding:clamp(40px,7svh,72px) var(--rail) clamp(24px,5svh,52px);}
-  #when .when-intro,#when > .note {align-self:stretch;}
-  #when .when-action {margin-top:auto;}
+  #when {
+    min-height:max(510px,calc(100svh - var(--club-bar)));
+    display:flex; flex-direction:column; justify-content:center; align-items:stretch;
+    gap:clamp(22px,6svh,40px); padding:64px var(--rail);
+  }
+  #when .when-action {margin-top:0;}
+  #when > .note {position:absolute; left:var(--rail); right:var(--rail); bottom:clamp(18px,5svh,46px);margin-top:0;}
   #when .street {width:max(185%,112svh);bottom:14%;min-width:0;}
   #when .dusk-edge {background:linear-gradient(#182129,#30343b 38%,#101418 83%);}
   #when .dusk-sky {mask-image:linear-gradient(180deg,transparent,#000 22%);}
-  #when .dusk-shade {background:linear-gradient(0deg,#080b0f 0%,rgba(7,8,10,.88) 17%,transparent 42%,rgba(4,7,10,.45) 92%);}
+  #when .dusk-shade {background:linear-gradient(0deg,#080b0f 0%,rgba(7,8,10,.88) 17%,transparent 37%,rgba(4,7,10,.42) 57%,rgba(4,7,10,.45) 92%);}
 }
 @media (max-height:510px) and (min-width:701px) {
-  #games .game-scene,#when {min-height:max(100svh,370px);padding-block:82px 56px;}
+  #games .game-scene {min-height:max(100svh,370px);padding-block:82px 56px;}
+  #when {min-height:max(100svh,370px);padding-block:70px;}
   #games .game-title-box h2,#when .when-intro h2 {width:min(24vw,260px);}
   #when .when-action p {margin-bottom:6px;}
 }

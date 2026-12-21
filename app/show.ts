@@ -26,6 +26,11 @@ export function startShow() {
   const opening = need('#curtain');
   const area = need('.book');
   const hero = need('#hero');
+  const header = need('#club-header');
+  const paintHeader = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+  paintHeader();
+  window.addEventListener('scroll', paintHeader, { passive: true, signal });
+  window.addEventListener('pageshow', paintHeader, { signal });
   const units = [...document.querySelectorAll<HTMLElement>(scenes)];
   const chapters = [...area.querySelectorAll<HTMLElement>('section')];
   let reel: Reel | undefined;
