@@ -3,8 +3,6 @@ export const artwork = {
   'title-formats': [1000, 370, 444],
   'title-group': [1000, 302, 578],
   'title-when': [1070, 463, 460],
-  'word-upper': [594, 83, 240],
-  'word-wall': [586, 82, 174],
   ceiling: [1859, 846, 1150],
   glass: [1860, 846, 1170],
   glints: [1280, 582, 866],

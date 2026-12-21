@@ -217,7 +217,7 @@ export function Num({
   return (
     <label className="field">
       {label}
-      <select value={value} onChange={(e) => set(+e.currentTarget.value)}>
+      <select aria-label={label} value={value} onChange={(e) => set(+e.currentTarget.value)}>
         {Array.from({ length: end - start + 1 }, (_, i) => (
           <option key={i} value={i + start}>
             {i + start}

@@ -48,8 +48,8 @@ export type Calendar = {
 const demo = <T extends { id: string }>(items: T[]) =>
   items.map((x) => ({ ...x, source: 'illustrative' as const }));
 export const site = {
-  name: 'Дуплет',
-  title: 'Бильярдный клуб «Дуплет» | Демонстрация',
+  name: 'Бильярдный клуб',
+  title: 'Бильярдный клуб | Выбор стола',
   description:
     'Пример сайта бильярдного клуба: выбор стола и составление вопроса об игре. Без бронирования и отправки данных.',
   top: 'Бильярдный клуб',
@@ -112,14 +112,14 @@ export const illustrative: Calendar = {
       label: 'Пул',
       detail: 'Выбрать стол для пула',
       icon: 'pool',
-      target: 'rate-pool',
+      ask: { kind: 'table', rate: 'pool' },
     },
     {
       id: 'activity-pyramid',
       label: 'Пирамида',
-      detail: 'Узнать цену за час',
+      detail: 'Выбрать стол для пирамиды',
       icon: 'pyramid',
-      target: 'rate-pyramid',
+      ask: { kind: 'table', rate: 'pyramid' },
     },
     {
       id: 'activity-practice',
@@ -133,7 +133,7 @@ export const illustrative: Calendar = {
       label: 'Турнир',
       detail: 'Узнать условия участия',
       icon: 'cup',
-      target: 'tournaments',
+      ask: { kind: 'join' },
     },
   ]),
   examples: demo<Omit<Example, 'source'>>([
@@ -225,7 +225,7 @@ export const illustrative: Calendar = {
   places: demo([
     {
       id: 'place-club',
-      name: 'Дуплет',
+      name: 'Бильярдный клуб',
       prompt: 'Уточните адрес, ориентир у входа и часы работы на нужный день.',
     },
   ]),

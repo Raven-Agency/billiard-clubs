@@ -73,7 +73,7 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       desktop() &&
       !wrap.querySelector('.extra[open]') &&
       viewport() > 660 &&
-      scenes.every((s) => s.offsetHeight + 48 < viewport() && s.dataset.media === 'decoded_or_ready');
+      scenes.every((s) => s.offsetHeight <= viewport() + 1 && s.dataset.media === 'decoded_or_ready');
     if (ok) instance = create();
     document.documentElement.dataset.sequence = instance ? 'active' : 'natural';
     if (above && (wasSticky || instance)) {

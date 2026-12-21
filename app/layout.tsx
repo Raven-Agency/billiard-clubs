@@ -8,6 +8,7 @@ import './small.css';
 import './motion.css';
 import './stills.css';
 import './light.css';
+import './booking.css';
 import { Icon } from './icons';
 import { Projection } from './performance';
 
@@ -69,9 +70,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <div id="curtain" role="status" aria-busy="true">
           <span className="logo" aria-hidden="true">
-            <Icon name="mark" />
+            <Icon name="pool" />
             <span className="glow">
-              <Icon name="mark" />
+              <Icon name="pool" />
             </span>
           </span>
           <span data-loading="">{site.name} · Готовим зал</span>

@@ -99,7 +99,7 @@ export async function prepareType() {
   const css = getComputedStyle(document.body);
   const lead = css.getPropertyValue('--display').split(',')[0];
   const text = css.getPropertyValue('--text').split(',')[0];
-  const sample = 'Дуплет Кий Ёё A Б 0 1 2 3 4 5 6 7 8 9 ₽ м²';
+  const sample = 'Бильярд Кий Ёё A Б 0 1 2 3 4 5 6 7 8 9 ₽ м²';
   try {
     const faces = ['500 24px ' + lead, '400 16px ' + text, '600 16px ' + text];
     const set = await limit(Promise.all(faces.map((f) => document.fonts.load(f, sample))), 4600);

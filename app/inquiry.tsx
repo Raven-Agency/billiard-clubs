@@ -12,9 +12,11 @@ import {
   type Intent,
 } from './rules';
 import { Icon } from './icons';
+import { FloorPlan } from './floor-plan';
+import { floorSummary, matchTables, type Preferences } from './floor-config';
 
 type Game = { game: string; players: number; tables: number; hours: number; day: string; time: string };
-type Fields = Game & { level: string; group: string; note: string };
+type Fields = Game & Preferences & { level: string; group: string; note: string };
 const dialogTitles: Record<Intent, string> = {
   table: 'Какой стол нужен?',
   join: 'Узнать об участии',
@@ -30,6 +32,8 @@ const ability = [
 ] as const;
 const initial: Fields = {
   game: '',
+  floorId: '',
+  tableIds: [],
   players: 2,
   tables: 1,
   hours: 1,
@@ -69,6 +73,8 @@ function compose(spec: RequestSpec, f: Fields, rate?: Rate) {
         ' на ' +
         count(f.hours, hour) +
         '.';
+      const place = floorSummary(f, f.game);
+      if (place) greeting += '\nПредпочтение по месту: ' + place + '.';
       if (spec.practice) greeting += ' Хочу тренироваться самостоятельно.';
       if (day) greeting += ' ' + day;
       if (f.time) greeting += ' Начало: ' + f.time + '.';
@@ -118,10 +124,12 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
       previous.current = spec;
       const last = remembered.current[spec.kind];
       select(spec);
-      setForm((f) => ({
-        ...(spec.kind === old.kind ? f : { ...(last ?? initial), note: f.note }),
-        ...(spec.rate ? { game: spec.rate } : {}),
-      }));
+      setForm((f) => {
+        const base = spec.kind === old.kind ? f : { ...(last ?? initial), note: f.note };
+        return spec.rate
+          ? { ...base, game: spec.rate, tableIds: matchTables(base, spec.rate).map(t => t.id) }
+          : base;
+      });
       setErrors({});
       setToday(localDay());
       advance(spec.kind === 'visit' ? 'draft' : 'options');
@@ -143,11 +151,15 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
   const selected = rates.find((r) => r.id === form.game);
   const draft = compose(spec, form, selected);
   const message = correction[draft] ?? draft;
-  function put<T extends keyof Fields>(key: T, value: Fields[T]) {
-    const revised = { ...form, [key]: value };
+  function update(patch: Partial<Fields>) {
+    const revised = { ...form, ...patch };
+    revised.tableIds = matchTables(revised, revised.game).map(t => t.id).slice(0, revised.tables);
     remembered.current[kind] = revised;
     setForm(revised);
     if (Object.keys(errors).length) setErrors(errorsFor(revised, kind));
+  }
+  function put<T extends keyof Fields>(key: T, value: Fields[T]) {
+    update({ [key]: value });
   }
   function next(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -167,12 +179,14 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
     <Panel
       id="inquiry"
       title={step === 'draft' ? 'Что написать клубу?' : dialogTitles[kind]}
+      variant={kind === 'table' && step === 'options' ? 'booking-panel' : ''}
       close={() => select(null)}
     >
       <div ref={where} id={kind === 'table' ? 'table-inquiry' : 'other-inquiry'} data-purpose={kind}>
         <div id={kind === 'table' ? 'table-details' : eventIds[kind]}>
           {step === 'options' ? (
-            <form noValidate onSubmit={next} autoComplete="off">
+            <form noValidate onSubmit={next} autoComplete="off" className={kind === 'table' ? 'booking-layout' : undefined}>
+              <div className="booking-fields">
               {spec.practice && (
                 <p className="focus-note">
                   Самостоятельная тренировка, без тренера.
@@ -271,11 +285,24 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                   onChange={(e) => put('note', e.target.value)}
                 />
               </label>
-              <button className="pill" type="submit">
+              {kind === 'table' && <p className="place-summary" aria-live="polite">
+                <span>Ваше место</span>{floorSummary(form, form.game) || 'Без предпочтений'}
+              </p>}
+              </div>
+              {kind === 'table' && <FloorPlan value={form} game={form.game} rates={rates} limit={form.tables}
+                chooseFloor={floorId => update({floorId, tableIds: floorId === form.floorId ? form.tableIds : []})}
+                chooseTable={(floorId, table) => {
+                  const existing = floorId === form.floorId ? form.tableIds : [];
+                  const tableIds = existing.includes(table.id) ? existing.filter(id => id !== table.id)
+                    : form.tables === 1 ? [table.id] : [...existing, table.id].slice(0, form.tables);
+                  update({ floorId, tableIds, game: form.game || table.game });
+                }}
+                reset={() => update({floorId: '', tableIds: []})} />}
+              <div className="booking-submit"><button className="pill" type="submit">
                 Составить сообщение
                 <Icon name="arrow" />
               </button>
-              <p className="note">Примеры игр и условий. Заявка не отправляется.</p>
+              <p className="note">Примеры игр и условий. Заявка не отправляется.</p></div>
             </form>
           ) : (
             <div id="message-draft">

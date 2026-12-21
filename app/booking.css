@@ -1,0 +1,110 @@
+/* The fixed navigation occupies its own readable strip, independently of the scenes. */
+:root { --club-bar: clamp(62px, 5.2vw, 82px); scroll-padding-top: calc(var(--club-bar) + 10px); }
+#club-header {
+  position: fixed; inset: 0 0 auto; z-index: 8;
+  min-height: var(--club-bar); padding-block: 6px;
+  background: rgb(9 12 15 / .95); border-bottom: 1px solid rgb(255 255 255 / .12);
+}
+.brand .club-name {
+  font: 500 clamp(15px,1.35vw,25px)/1.04 var(--display),sans-serif;
+  letter-spacing: -.025em; color: var(--heading);
+}
+#club-header .brand { min-width: 0; }
+#club-header .brand .icon { width: clamp(23px,2.1vw,38px); rotate: none; }
+@media (min-width:701px) {
+  #games .game-scene {
+    min-height: 100svh; grid-template-columns: 45% minmax(0,1fr);
+    padding-block: max(calc(var(--club-bar) + 28px),14svh) max(86px,12svh);
+    align-items:center;
+  }
+  #games .game-title-box { align-self: start; margin-top: clamp(10px,4svh,48px); }
+  #games .game-title-box h2 { width: clamp(220px,29vw,510px); }
+  #games .game-scene .format-list { padding: 0 var(--rail) 0 0; align-self:center; }
+  #games .macro .sphere { left: 18%; bottom: 11%; width: clamp(94px,min(22vw,29svh),310px); }
+  #games > .note { left:45%; bottom: clamp(20px,7svh,76px); }
+  #when {
+    min-height: 100svh; padding-block: max(calc(var(--club-bar) + 24px),15svh) max(84px,13svh);
+    align-content: space-between; grid-template-columns: minmax(0,1fr) auto;
+    padding-inline: var(--rail); background-color:#101820;
+  }
+  #when .when-intro {padding: 0;}
+  #when .when-intro h2 { width: clamp(210px,29vw,520px); }
+  #when .when-action {grid-area:2/2; margin:0; align-self:end; }
+  #when .when-action p {max-width:22ch; font-size:clamp(16px,1.2vw,22px);}
+  #when > .note {bottom: clamp(20px,6svh,67px);}
+  #when .street {width:max(100%,180svh);left:50%;translate:-50% 0;bottom:-1%;}
+  #when .dusk-shade {background:linear-gradient(180deg,rgba(4,8,13,.44),transparent 43%),linear-gradient(0deg,rgba(5,8,11,.83),transparent 46%);}
+  .book[data-sticky] :is(.macro-plate,.dusk-edge) {mask-image:none;}
+}
+@media (max-width:700px) {
+  :root {--club-bar:60px;}
+  #club-header {padding-block:5px;}
+  #club-header .club-name {max-width:10ch;}
+  #games .game-title-box {min-height:clamp(238px,59vw,370px);padding-top:clamp(44px,11vw,70px);}
+  #games .macro {height:clamp(238px,59vw,370px);}
+  #games .game-scene .format-list {padding-block:clamp(25px,6vw,48px) 12px;}
+  #games > .note {padding-block:12px 32px;}
+  #when {min-height:max(510px,calc(100svh - var(--club-bar)));display:flex;flex-direction:column;justify-content:flex-start;padding:clamp(40px,7svh,72px) var(--rail) clamp(24px,5svh,52px);}
+  #when .when-intro,#when > .note {align-self:stretch;}
+  #when .when-action {margin-top:auto;}
+  #when .street {width:max(185%,112svh);bottom:14%;min-width:0;}
+  #when .dusk-edge {background:linear-gradient(#182129,#30343b 38%,#101418 83%);}
+  #when .dusk-sky {mask-image:linear-gradient(180deg,transparent,#000 22%);}
+  #when .dusk-shade {background:linear-gradient(0deg,#080b0f 0%,rgba(7,8,10,.88) 17%,transparent 42%,rgba(4,7,10,.45) 92%);}
+}
+@media (max-height:510px) and (min-width:701px) {
+  #games .game-scene,#when {min-height:max(100svh,370px);padding-block:82px 56px;}
+  #games .game-title-box h2,#when .when-intro h2 {width:min(24vw,260px);}
+  #when .when-action p {margin-bottom:6px;}
+}
+/* A vector room plan stays in the booking dialog. Native buttons preserve touch,
+   keyboard and screen-reader access. Room geometry and IDs live in floor-config. */
+.panel.booking-panel {width:min(1100px,calc(100% - 44px));}
+.booking-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap: 0 clamp(22px,3vw,54px);align-items:start;}
+.booking-fields,.booking-submit,.club-plan {min-width:0;}
+.booking-submit {grid-column:1;}
+.booking-layout .booking-fields .field {margin-block: .8em;}
+.booking-layout .booking-fields .fields .field {margin:0;}
+.booking-fields .fields {margin-block:.95em .4em;}
+.club-plan {grid-area:1/2/span 2;align-self:start;padding:clamp(15px,2vw,26px);border:1px solid #39423f;background:#141a1d;border-radius:7px;}
+.plan-kicker {display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#bcc8bd;}
+.plan-kicker span:last-child {color:#b6beba;}
+.club-plan h3 {margin-top:13px;font-size:clamp(26px,2.36vw,36px);}
+.plan-help {margin:8px 0 14px;max-width:34ch;font-size:14px;}
+.floor-switch {display:flex;flex-wrap:wrap;gap:6px;margin-block:0 12px;}
+.floor-switch button {min-width:76px;min-height:44px;padding:8px 13px;border:1px solid #727f7c;border-radius:4px;color:#dce1df;}
+.floor-switch button[aria-pressed=true] {border-color:var(--lime);color:var(--lime);background:#262e27;}
+.floor-drawing {position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;background:#101619;border:1px solid #3c4748;border-radius:4px;}
+.plan-walls {position:absolute;width:100%;height:100%;inset:0;}
+.plan-walls text {fill:#b5c1bb;font:12px var(--text),sans-serif;}
+.plan-table {position:absolute;transform:translate(-50%,-50%);width:19%;height:19%;min-height:44px;min-width:44px;display:grid;place-items:center;isolation:isolate;}
+.plan-table svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+.plan-table .table-edge {fill:#182727;stroke:#9bb2a8;stroke-width:1.6;}
+.plan-table .table-bed {fill:#334b43;stroke:#839e8a;stroke-width:1;}
+.plan-table .pocket {fill:#17231c;}
+.plan-table span {font:600 clamp(13px,1.15vw,18px)/1 var(--text),sans-serif;color:#f5fcf7;}
+.plan-table:disabled {opacity:.55;}
+.plan-table:disabled .table-bed {fill:#22292b;stroke:#697073;}
+.plan-table[aria-pressed=true] .table-edge {stroke:var(--lime);stroke-width:3;}
+.plan-table[aria-pressed=true] .table-bed {fill:var(--lime);}
+.plan-table[aria-pressed=true] span {color:#172007;}
+.plan-key {display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:12px;font-size:12px;}
+.plan-key span {display:flex;align-items:center;gap:5px;}
+.plan-key span:before {content:'';width:10px;height:7px;background:#334b43;border:1px solid #9bb2a8;}
+.plan-key span+span:before {background:var(--lime);border-color:var(--lime);}
+.plan-reset {text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:13px;color:var(--heading);}
+.place-summary {padding:10px 0 14px;color:var(--heading);}
+.place-summary span {display:block;font-size:.8em;color:var(--fine);margin-bottom:2px;}
+@media (max-width:799px) {
+  .panel.booking-panel {width:min(590px,calc(100% - 16px));max-height:calc(100dvh - 16px);}
+  .booking-panel .panel-body {padding-inline:clamp(10px,3vw,22px);}
+  .booking-layout {display:flex;flex-direction:column;gap:14px;}
+  .booking-fields,.booking-submit,.club-plan {width:100%;}
+  .club-plan {padding:clamp(10px,2.5vw,16px);}
+  .booking-panel .panel-title {padding-block:10px;}
+  .booking-panel .place-summary {padding:3px 0;}
+}
+@media print {
+  #club-header {position:static;}
+  #games .game-scene,#when {min-height:0;}
+}

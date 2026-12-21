@@ -323,7 +323,7 @@ function Footer({ items }: { items: Link[] }) {
   );
   return (
     <footer id="club-footer" className="bounds">
-      <Brand footer />
+      <Brand />
       <nav aria-label="Меню в подвале">
         {items.slice(0, capacities.menu).map(link)}
         <More items={items} capacity={capacities.menu} label="Все разделы" group="links" render={link} />

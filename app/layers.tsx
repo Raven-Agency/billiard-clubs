@@ -9,8 +9,6 @@ const sizes: Partial<Record<AssetName, string>> = {
   'title-formats': '(max-width:700px) 43vw, 23vw',
   'title-group': '(max-width:700px) 71vw, 23vw',
   'title-when': '(max-width:700px) 47vw, 26vw',
-  'word-upper': '(max-width:700px) 86px, (max-width:1000px) 110px, 12vw',
-  'word-wall': '(max-width:700px) 14vw, 6vw',
   player: '(max-width:700px) 76vw,(max-width:1050px) 54vw,43vw',
   'player-b': '(max-width:880px) 100vw,35vw',
   portrait: '(max-width:700px) 45vw,(max-width:880px) 25vw,16vw',
@@ -91,11 +89,11 @@ export function Sign({
     </>
   );
 }
-export function Brand({ footer = false }: { footer?: boolean }) {
+export function Brand() {
   return (
     <a className="brand" href="#hero" aria-label={site.name + ', наверх'}>
-      <Icon name="mark" />
-      <Art name="word-upper" slot={footer ? 'word-footer' : 'word-header'} critical={!footer} />
+      <Icon name="pool" />
+      <span className="club-name">{site.name}</span>
     </a>
   );
 }
@@ -166,12 +164,8 @@ export function Dusk() {
           <Art name="west-trees" slot="dusk-elm" style="left-elm" />
           <Art name="east-trees" slot="dusk-linden" style="right-elm" />
           <Art name="entrance" slot="dusk-door" style="fill" />
-          <span className="bronze" data-assembly="inscribed-wall">
+          <span className="bronze" data-assembly="facade-wall">
             <Art name="wall" slot="dusk-wall" style="fill" />
-            <span className="wall-word" data-assembly="plaque">
-              <Icon name="mark" />
-              <Art name="word-wall" slot="dusk-letters" />
-            </span>
           </span>
           <Art name="window-light" slot="dusk-glint" style="fill accent-glint" />
         </div>

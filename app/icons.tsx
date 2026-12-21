@@ -52,7 +52,6 @@ const library: Record<string, ReactNode> = {
       <path d="M20 2h2v6h-2m0 8h2v6h-2" />
     </>
   ),
-  mark: <path d="M1 2.75h22M4 20.5 10.55 5.9 20.6 15.7" />,
 };
 export type SymbolName =
   | 'arrow'
@@ -68,8 +67,7 @@ export type SymbolName =
   | 'pool'
   | 'pyramid'
   | 'chalk'
-  | 'cup'
-  | 'mark';
+  | 'cup';
 export function Icon({ name, className = '' }: { name: SymbolName; className?: string }) {
   const fine = ['pool', 'pyramid', 'chalk', 'cup'].includes(name);
   return (

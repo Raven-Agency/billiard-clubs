@@ -73,7 +73,7 @@ export function startShow() {
     ];
     for (const [i, node] of [
       ...document.querySelectorAll<HTMLElement>(
-        '#club-header .brand .icon, #club-header .brand .asset, .menu-toggle .icon',
+        '#club-header .brand .icon, #club-header .club-name, .menu-toggle .icon',
       ),
     ].entries()) {
       if (!node.offsetWidth) continue;
@@ -91,7 +91,7 @@ export function startShow() {
     performance.mark('duplet:entry');
   }
   async function loadReel(id: number, inner: AbortSignal) {
-    if (!desktop() || innerHeight <= 660 || !chapters.every((e) => e.offsetHeight + 48 < innerHeight)) return;
+    if (!desktop() || innerHeight <= 660 || !chapters.every((e) => e.offsetHeight <= innerHeight + 1)) return;
     root.dataset.sequence = 'loading';
     try {
       const [mod, allowed] = await Promise.all([import('./reel'), Promise.all(chapters.map(prepare))]);

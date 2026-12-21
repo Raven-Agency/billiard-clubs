@@ -38,11 +38,14 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
     frame = requestAnimationFrame(finish);
   }
   function move(node: HTMLElement, hash: string, animate: boolean) {
+    const chrome = document.getElementById('club-header')?.offsetHeight ?? 0;
+    const immersive = matchMedia('(min-width:701px)').matches && node.matches('#games,#when');
+    const inset = node.matches('#hero') || immersive ? 0 : chrome + 8;
     const top = Math.max(
       0,
       Math.min(
         document.documentElement.scrollHeight - innerHeight,
-        getReel()?.seek(node) ?? window.scrollY + node.getBoundingClientRect().top,
+        getReel()?.seek(node) ?? window.scrollY + node.getBoundingClientRect().top - inset,
       ),
     );
     const smooth = animate && !reduced();
