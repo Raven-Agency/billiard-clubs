@@ -125,5 +125,15 @@
     "reverseCheckpointsMatched": 5,
     "nominalPageErrors": 0,
     "nominalFailedRequests": 0
+  },
+  "performanceDelivery": {
+    "runtime": "existing Next.js 16.5.1 App Router, prerendered / through next start; no new dependencies",
+    "publicMasters": "public/art/*.webp (original bytes, sizes and density variants unchanged)",
+    "semanticMap": "app/artwork.ts → original names/dimensions; app/layers.tsx → responsive slot, priority and consumer",
+    "immutableAlias": "/art/v-<byte-derived-revision>/<existing-name>.webp",
+    "revision": "app/art-revision.json; generated via node tools/stamp-art.mjs and validated by next.config.ts",
+    "invalidation": "new bytes or names require a new revision; unversioned paths retain default revalidation",
+    "critical": "same original eager hero photos/sign and two self-hosted faces; noncritical art and desktop reel retain approved preparation timing",
+    "record": "private NEXTJS_PERFORMANCE_QA_REPORT.md"
   }
 }

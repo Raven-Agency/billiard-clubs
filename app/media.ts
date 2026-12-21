@@ -91,7 +91,8 @@ export async function prepare(section: HTMLElement) {
   );
   if (!section.dataset.media) section.dataset.media = 'loading';
   const ok = (await Promise.all(images.map(readyPhoto))).every(Boolean);
-  if (epoch === statuses.get(section)) section.dataset.media = ok ? 'decoded_or_ready' : 'fallback_ready';
+  const next = ok ? 'decoded_or_ready' : 'fallback_ready';
+  if (epoch === statuses.get(section) && section.dataset.media !== next) section.dataset.media = next;
   return ok;
 }
 

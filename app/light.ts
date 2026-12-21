@@ -39,7 +39,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       document.querySelector('dialog[open],:is(input,textarea,select):focus') !== null;
     const paused = String(stop);
     if (lamp.dataset.paused !== paused) lamp.dataset.paused = paused;
-    hero.dataset.paused = paused;
+    if (hero.dataset.paused !== paused) hero.dataset.paused = paused;
     shot.paused(stop || !hero.hasAttribute('data-camera'));
   }
   function focus() {
@@ -198,15 +198,16 @@ export function direct(signal: AbortSignal, wide: boolean) {
   }
   root.addEventListener('load', refreshCut, { capture: true, signal });
   const air = find('.lacquer');
-  const writes = new Map<HTMLElement, Set<string>>();
+  const writes = new Map<HTMLElement, Map<string, string>>();
   const put = (el: HTMLElement, name: string, val: string) => {
-    const props = writes.get(el) ?? new Set<string>();
-    props.add(name);
-    writes.set(el, props);
-    if (el.style.getPropertyValue(name) !== val) el.style.setProperty(name, val);
+    let owned = writes.get(el);
+    if (!owned) writes.set(el, owned = new Map());
+    if (owned.get(name) === val) return;
+    owned.set(name, val);
+    el.style.setProperty(name, val);
   };
   const clean = (el: HTMLElement) => {
-    for (const name of writes.get(el) ?? []) el.style.removeProperty(name);
+    for (const name of writes.get(el)?.keys() ?? []) el.style.removeProperty(name);
     writes.delete(el);
   };
   practical(hero, signal);
@@ -237,8 +238,11 @@ export function direct(signal: AbortSignal, wide: boolean) {
         : 0;
     put(cover, '--rack-height', stage + 'px');
     for (const base of sections) score.set(base, []);
+    // All tracks share the same parent rectangles in this measure pass.
+    // No origin changed between the old per-part reads.
+    const origins = new Map(sections.map(base => [base, base.getBoundingClientRect().top]));
     const ref = (el: HTMLElement, base: HTMLElement) =>
-      el.getBoundingClientRect().top - base.getBoundingClientRect().top;
+      el.getBoundingClientRect().top - origins.get(base)!;
     function compose(selector: string, stroke: Stroke, direction = 1, delay = 0, alternate = false) {
       const ids = new Map<HTMLElement, number>();
       for (const node of select(selector)) {
@@ -305,12 +309,16 @@ export function direct(signal: AbortSignal, wide: boolean) {
       remaining = Math.max(0, world.scrollHeight - h - scrollY);
     const active = document.activeElement;
     const locked = !!active && active !== root;
-    const span = hero.getBoundingClientRect(),
-      near = games.getBoundingClientRect(),
-      last = when.getBoundingClientRect();
-    const left = cover.getBoundingClientRect(),
-      front = voices.getBoundingClientRect();
-    const views = [...score].map(([base, list]) => ({ list, base, rect: base.getBoundingClientRect() }));
+    const span = hero.getBoundingClientRect();
+    const left = cover.getBoundingClientRect();
+    let near!: DOMRect, last!: DOMRect, front!: DOMRect;
+    const views = [...score].map(([base, list]) => {
+      const rect = base.getBoundingClientRect();
+      if (base === games) near = rect;
+      if (base === when) last = rect;
+      if (base === voices) front = rect;
+      return { list, base, rect };
+    });
     const hold = staged ? Number(book.dataset.progress) : 0;
     const seam = staged ? 1 - smooth(hold / 0.06) : 1;
     const glint = smooth((h * 0.94 - span.bottom) / (h * 0.49));

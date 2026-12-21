@@ -1,6 +1,5 @@
-import { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
-import { artwork, type AssetName } from './artwork';
+import { artwork, artSource, type AssetName } from './artwork';
 import { Icon } from './icons';
 import { site, type Photo } from './catalog';
 
@@ -45,32 +44,32 @@ export function Art({ name, slot, style = '', critical = false }: ArtProps) {
   const phone = ({ ceiling: 'ceiling-m', glass: 'glass-m', glints: 'glints-m' } as Record<string, string>)[
     name
   ];
-  // Next/Image computes the responsive native props. Keep decoding in the
-  // readiness coordinator: a client wrapper would call decode() on every
-  // lazy art layer again during hydration, ahead of the actual first frame.
-  const { props } = getImageProps({
-    unoptimized: true,
-    draggable: false,
-    width,
-    height,
-    alt: '',
-    src: '/art/' + name + '.webp',
-    loading: critical ? 'eager' : 'lazy',
-    fetchPriority: critical ? 'high' : 'low',
-  });
+  // The actual delivery is already native, unoptimized art direction.
+  // Keep the responsive selection, decoding and geometry without bringing
+  // the framework image optimizer into the interactive gallery bundle.
   return (
     <span className={'asset ' + style} data-layer={slot} aria-hidden="true">
       <picture data-object={name}>
         {phone && (
-          <source media="(max-width: 700px) and (orientation: portrait)" srcSet={'/art/' + phone + '.webp'} />
+          <source media="(max-width: 700px) and (orientation: portrait)" srcSet={artSource(phone)} />
         )}
         {!!small && (
           <source
             sizes={size}
-            srcSet={'/art/' + name + '-sm.webp ' + small + 'w, /art/' + name + '.webp ' + width + 'w'}
+            srcSet={artSource(name + '-sm') + ' ' + small + 'w, ' + artSource(name) + ' ' + width + 'w'}
           />
         )}
-        <img {...props} alt="" />
+        <img
+          draggable={false}
+          alt=""
+          loading={critical ? 'eager' : 'lazy'}
+          fetchPriority={critical ? 'high' : 'low'}
+          width={width}
+          height={height}
+          decoding="async"
+          style={{ color: 'transparent' }}
+          src={artSource(name)}
+        />
       </picture>
     </span>
   );

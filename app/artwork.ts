@@ -1,3 +1,5 @@
+import artRevision from './art-revision.json';
+
 export const artwork = {
   'title-main': [1175, 844, 601],
   'title-formats': [1000, 370, 444],
@@ -35,3 +37,6 @@ export const artwork = {
   'glints-m': [722, 1444, 0],
 } as const;
 export type AssetName = keyof typeof artwork;
+
+/** Existing public masters retain their writable semantic paths. */
+export const artSource = (name: string) => '/art/v-' + artRevision + '/' + name + '.webp';

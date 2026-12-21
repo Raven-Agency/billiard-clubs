@@ -27,6 +27,17 @@ export function startShow() {
   const area = need('.book');
   const hero = need('#hero');
   const header = need('#club-header');
+  // The App Router's framework 404 shares the root layout but has no club
+  // scene. Do not mount any choreography or cover its native error content.
+  if (!hero || !header || !area || !opening) {
+    root.removeAttribute('data-enter');
+    delete root.dataset.readiness;
+    if (opening) {
+      opening.hidden = true;
+      opening.setAttribute('aria-busy', 'false');
+    }
+    return;
+  }
   const paintHeader = () => {
     // Two thresholds keep tiny trackpad reversals from flashing the bar.
     if (scrollY > 12) header.toggleAttribute('data-scrolled', true);
@@ -52,40 +63,48 @@ export function startShow() {
   function open() {
     if (signal.aborted || presented) return;
     presented = true;
-    const wasWaiting = root.dataset.enter === 'waiting';
+    const animate =
+      first &&
+      root.dataset.enter === 'waiting' &&
+      !reduced() &&
+      scrollY <= 1 &&
+      !location.hash &&
+      hero.dataset.media === 'decoded_or_ready';
+
+    // The curtain only changes visibility, not layout. Read the actual
+    // starting geometry and opacity before flipping visibility for the
+    // entire page; no forced full-page restyle between reveal and entry.
+    const setup = animate ? (() => {
+      const entry = hero.querySelector<HTMLElement>('.hero-player .asset')!;
+      const shine = hero.querySelector<HTMLElement>('.accent-glint')!;
+      const phone = !desktop();
+      const timing = { duration: phone ? 300 : 455, easing: 'cubic-bezier(.16,.76,.26,1)' };
+      const actor = entry.getBoundingClientRect();
+      const clearance = Math.max(0, hero.getBoundingClientRect().right - actor.x - actor.width * 0.974 - 1);
+      const throwX = Math.min(actor.width * (phone ? 0.018 : 0.032), clearance);
+      const parts = [
+        ...document.querySelectorAll<HTMLElement>(
+          '#club-header .brand .icon, #club-header .club-name, .menu-toggle .icon',
+        ),
+      ].map((node, i) => ({ node, i })).filter(({node}) => node.offsetWidth);
+      return {entry, shine, timing, phone, throwX, parts, opacity: getComputedStyle(shine).opacity};
+    })() : null;
+
     root.removeAttribute('data-enter');
     opening.setAttribute('aria-busy', 'false');
     opening.hidden = true;
     performance.mark('duplet:offer');
-    if (
-      !first ||
-      !wasWaiting ||
-      reduced() ||
-      scrollY > 1 ||
-      location.hash ||
-      hero.dataset.media !== 'decoded_or_ready'
-    )
-      return;
-    const entry = hero.querySelector<HTMLElement>('.hero-player .asset')!;
-    const shine = hero.querySelector<HTMLElement>('.accent-glint')!;
-    const phone = !desktop();
-    const timing = { duration: phone ? 300 : 455, easing: 'cubic-bezier(.16,.76,.26,1)' };
-    const actor = entry.getBoundingClientRect();
-    const clearance = Math.max(0, hero.getBoundingClientRect().right - actor.x - actor.width * 0.974 - 1);
-    const throwX = Math.min(actor.width * (phone ? 0.018 : 0.032), clearance);
+    if (!setup) return;
+
+    const {entry, shine, timing, phone, throwX, parts, opacity} = setup;
     const run = [
       entry.animate([{ translate: throwX.toFixed(2) + 'px 0' }, { translate: '0 0' }], timing),
-      shine.animate([{ opacity: 0.95 }, { opacity: getComputedStyle(shine).opacity }], {
+      shine.animate([{ opacity: 0.95 }, { opacity }], {
         ...timing,
         duration: phone ? 220 : 350,
       }),
     ];
-    for (const [i, node] of [
-      ...document.querySelectorAll<HTMLElement>(
-        '#club-header .brand .icon, #club-header .club-name, .menu-toggle .icon',
-      ),
-    ].entries()) {
-      if (!node.offsetWidth) continue;
+    for (const {node, i} of parts) {
       run.push(
         node.animate(
           [
