@@ -4,7 +4,7 @@ const library: Record<string, ReactNode> = {
   arrow: <path d="M2 12h19m-6-6 6 6-6 6" />,
   back: <path d="M22 12H3m6 6-6-6 6-6" />,
   up: <path d="M12 22V3M5 10l7-7 7 7" />,
-  more: <path d="M4 12h16M12 4v16" />,
+  more: <><path d="M4 12h16" /><path className="plus-arm" d="M12 4v16" /></>,
   less: <path d="M4 12h16" />,
   check: <path d="m3.75 12.5 5.3 5.3L20 6.4" />,
   close: <path d="M4 4l16 16M4 20 20 4" />,

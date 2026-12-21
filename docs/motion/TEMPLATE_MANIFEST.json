@@ -1,0 +1,129 @@
+{
+  "site": "billiard-clubs",
+  "route": "/",
+  "revision": "motion-repair-1.2",
+  "runtime": {
+    "primary": "gsap@3.15.1",
+    "plugin": "ScrollTrigger",
+    "scrollInput": "native",
+    "controls": "React state + native dialog/details"
+  },
+  "sceneMap": [
+    {
+      "target": "#hero",
+      "source": [
+        "app/light.ts",
+        "app/light.css",
+        "app/surfaces.ts",
+        "app/layers.tsx"
+      ],
+      "driver": "GSAP address → sightline → return; damped fine-pointer on mounts",
+      "members": [
+        "hero-clean",
+        "partition with reflection",
+        "standing-player including cue"
+      ],
+      "lifecycle": "actual decoded assets, intersection, document visibility, pause preference, dialog or text focus, revert on profile teardown"
+    },
+    {
+      "target": ".book > .lens",
+      "source": [
+        "app/reel.ts",
+        "app/motion.css",
+        "app/show.ts",
+        "app/controls.ts"
+      ],
+      "driver": "one ScrollTrigger, CSS sticky stage, labelled GSAP timeline",
+      "order": [
+        "games",
+        "group-example",
+        "when"
+      ],
+      "geometry": "section fit, viewport, visible format count and distance between ball anchor rectangles",
+      "fallback": "natural flow without spacer or hidden panels",
+      "lifecycle": "kill only owned trigger, timeline and shared ball; remeasure on fonts/images, resize, counts and details; anchors and keyboard seek readable holds"
+    },
+    {
+      "target": "#venue,#tournaments,#reviews,#rates,#faq,#how-to,#contacts,footer",
+      "source": [
+        "app/light.ts",
+        "app/surfaces.ts",
+        "app/stories.tsx"
+      ],
+      "driver": "local scroll geometry, true component selection, scoped material hover",
+      "cascade": "recognizable rack and felt held under arriving reviews only when both sections fit"
+    },
+    {
+      "target": "#club-header",
+      "source": [
+        "app/show.ts",
+        "app/booking.css"
+      ],
+      "driver": "native scroll with separate enter/leave thresholds; initial background transparent"
+    },
+    {
+      "target": "dialog.panel",
+      "source": [
+        "app/actions.tsx",
+        "app/inquiry.tsx",
+        "app/tools.css",
+        "app/motion.css"
+      ],
+      "driver": "interruptible GSAP open/close; native top layer, focus containment and return; reduced-motion immediate"
+    },
+    {
+      "target": ".club-plan,details",
+      "source": [
+        "app/floor-plan.tsx",
+        "app/floor-config.ts",
+        "app/booking.css",
+        "app/icons.tsx",
+        "app/motion.css"
+      ],
+      "driver": "real selection/pressed/open attributes, CSS material and intrinsic-height transitions",
+      "invariant": "preferences only; no availability or booking"
+    }
+  ],
+  "readiness": {
+    "source": [
+      "app/layout.tsx",
+      "app/media.ts",
+      "app/show.ts"
+    ],
+    "critical": "selected hero photos and fonts plus current target, static fallback and explicit escape"
+  },
+  "inputs": {
+    "pin": "adequate geometry, fine pointer and hover, width >=1051, height >660, no reduced-motion",
+    "phone": "local natural flow",
+    "reduced": "stable static states; controls stay functional"
+  },
+  "content": {
+    "source": "app/catalog.ts",
+    "rule": "complete with clearly labelled illustrative examples; overflow controls use actual counts",
+    "groundTruth": "never infer availability"
+  },
+  "verification": {
+    "scope": "local production build, Chromium; device emulation, not real handsets",
+    "record": "private MOTION_QA_REPORT.md; exact builds, profile matrix, source and limitations recorded there",
+    "browser": "Chromium 158.0.8127.0",
+    "profileRuns": 13,
+    "fixtureCounts": [
+      0,
+      1,
+      4,
+      5,
+      15
+    ],
+    "desktopPlayback": "1440×900",
+    "touchPlayback": "390×844",
+    "pinsWithDecodedAssets": [
+      1920,
+      1440,
+      1366,
+      1280
+    ],
+    "reverseCheckpointsMatched": 5,
+    "nominalPageErrors": 0,
+    "nominalFailedRequests": 0
+  }
+}

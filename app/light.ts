@@ -1,3 +1,4 @@
+import { gsap } from 'gsap';
 import { desktop } from './media';
 
 const smooth = (n: number) => {
@@ -16,6 +17,19 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
   const src = document.querySelector<HTMLImageElement>('[data-layer=hero-reflection] img')!;
   const key = document.querySelector<HTMLButtonElement>('#ambient-pause')!;
   const jump = find('.ambient-link');
+  // The room, table with its reflection, and player holding the cue have
+  // distinct optical distances. Their pointer mounts stay independent.
+  const far = hero.querySelector<HTMLElement>('[data-layer=hero-clean] img')!;
+  const table = hero.querySelector<HTMLElement>('.pane')!;
+  const player = hero.querySelector<HTMLElement>('.hero-player picture')!;
+  const touch = !desktop();
+  const shot = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' } });
+  shot.addLabel('address', 0)
+    .to(far, { xPercent: touch ? 1.15 : 2.45, yPercent: .42, scale: touch ? 1.034 : 1.061, duration: 4.65 }, .15)
+    .to(table, { xPercent: touch ? -.93 : -1.85, yPercent: -.35, scale: touch ? 1.035 : 1.066, duration: 4.4 }, .34)
+    .to(player, { xPercent: touch ? -1.2 : -2.35, scale: touch ? 1.008 : 1.018, duration: 4.0 }, .56)
+    .addLabel('sightline', 4.8)
+    .to([far,table,player], { xPercent: 0, yPercent: 0, scale: 1, duration: 4.9 }, 5.18);
   let showing = true;
   function play() {
     const stop =
@@ -26,6 +40,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
     const paused = String(stop);
     if (lamp.dataset.paused !== paused) lamp.dataset.paused = paused;
     hero.dataset.paused = paused;
+    shot.paused(stop || !hero.hasAttribute('data-camera'));
   }
   function focus() {
     const ok =
@@ -76,6 +91,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
   signal.addEventListener(
     'abort',
     () => {
+      shot.revert();
       io.disconnect();
       check.disconnect();
       ready.disconnect();

@@ -77,16 +77,6 @@
     mask-position: 0 center;
   }
 }
-@keyframes glass-in {
-  from {
-    opacity: 0.52;
-    translate: 0 6px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
 @keyframes field-in {
   from {
     opacity: 0.72;
@@ -99,17 +89,8 @@
   :root[data-enter='waiting'] #curtain .glow {
     animation: polish 1.14s ease-in-out infinite;
   }
-  .panel[open] {
-    animation: glass-in 0.18s cubic-bezier(0.16, 0.76, 0.26, 1);
-  }
   .panel[open]::backdrop {
     animation: field-in 0.145s ease-out;
-  }
-  .panel[open] .menu-list a {
-    animation: field-in 0.2s ease-out;
-  }
-  .panel[open] .menu-list a:nth-child(even) {
-    animation-duration: 0.26s;
   }
   .pill,
   .square,
@@ -167,9 +148,6 @@
       block-size: auto;
     }
   }
-}
-:root[data-profile='flow'] .panel[open] {
-  animation-duration: 0.13s;
 }
 :root[data-profile='flow'] .pill:active {
   background: var(--active);

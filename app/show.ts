@@ -27,7 +27,11 @@ export function startShow() {
   const area = need('.book');
   const hero = need('#hero');
   const header = need('#club-header');
-  const paintHeader = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+  const paintHeader = () => {
+    // Two thresholds keep tiny trackpad reversals from flashing the bar.
+    if (scrollY > 12) header.toggleAttribute('data-scrolled', true);
+    else if (scrollY <= 3) header.toggleAttribute('data-scrolled', false);
+  };
   paintHeader();
   window.addEventListener('scroll', paintHeader, { passive: true, signal });
   window.addEventListener('pageshow', paintHeader, { signal });
@@ -103,7 +107,6 @@ export function startShow() {
       if (inner.aborted || cycle !== id) return;
       if (!allowed.every(Boolean)) {
         root.dataset.sequence = 'fallback_ready';
-        mod.rest();
         return;
       }
       // Use natural flow while delayed. Never rearrange a chapter someone is reading.
@@ -114,7 +117,6 @@ export function startShow() {
         !presented
       ) {
         root.dataset.sequence = 'natural';
-        mod.rest();
         return;
       }
       const retain = location.hash && (!presented || document.activeElement?.id === location.hash.slice(1));

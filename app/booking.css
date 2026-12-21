@@ -129,3 +129,17 @@
   #club-header {position:static;}
   #games .game-scene,#when {min-height:0;}
 }
+
+/* The floor drawing is illustrative. Only a true selection lights its rails. */
+@media (prefers-reduced-motion:no-preference) {
+  .plan-table .table-edge,.plan-table .table-bed {transition:fill .13s ease-out,stroke .16s ease-out;}
+  .plan-table svg {transform-origin:center;transition:scale .18s ease-out;}
+  .plan-table:enabled:active svg {scale:.94;}
+  .q[open] > summary [data-icon=more],.extra[open] > summary [data-icon=more] {display:inline-block;}
+  .q > summary [data-icon=less],.extra > summary [data-icon=less] {display:none;}
+  details > summary .plus-arm {transform-box:fill-box;transform-origin:center;transition:transform .19s ease;}
+  details[open] > summary .plus-arm {transform:scaleY(0);}
+}
+@media (hover:hover) and (pointer:fine) {
+  .plan-table:enabled:not([aria-pressed=true]):hover .table-edge {stroke:var(--lime);}
+}

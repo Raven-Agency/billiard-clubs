@@ -112,18 +112,15 @@
      and the passing table is cropped inside the shared scroll camera. */
   #hero[data-camera] [data-layer=hero-clean] img {
     transform-origin: 50% 50%;
-    animation: far-room 10.8s cubic-bezier(.44,0,.4,1) infinite;
+
   }
   #hero[data-camera] .pane {
     transform-origin: 50% 63%;
-    animation: approach-table 10.8s cubic-bezier(.44,0,.4,1) infinite;
+
   }
   #hero[data-camera] .hero-player picture {
     transform-origin: 53% 6%;
-    animation: near-player 10.8s cubic-bezier(.44,0,.4,1) infinite;
-  }
-  #hero[data-camera][data-paused=true] :is([data-layer=hero-clean] img, .pane, .hero-player picture) {
-    animation-play-state: paused;
+
   }
   #hero[data-camera] .glass-room {
     transform: translateY(calc(2.7% * var(--handoff, 0))) scale(calc(1 + .058 * var(--handoff, 0)));
@@ -484,21 +481,6 @@
   .contacts .place .ask .arrow-circle {
     box-shadow: 0 0 0 1px rgb(220 246 139 / calc(0.43 * var(--outgoing, 0)));
   }
-}
-@keyframes far-room {
-  0%, 100% { transform: none; }
-  46% { transform: translate3d(1.97%, .65%, 0) scale(1.054); }
-  77% { transform: translate3d(-.47%, .18%, 0) scale(1.022); }
-}
-@keyframes approach-table {
-  0%, 100% { transform: none; }
-  50% { transform: translate3d(-1.72%, -.6%, 0) scale(1.063); }
-  76% { transform: translate3d(.66%, .25%, 0) scale(1.027); }
-}
-@keyframes near-player {
-  0%, 100% { transform: none; }
-  52% { transform: translate3d(-1.98%, 0, 0) scale(1.019); }
-  80% { transform: translate3d(-.27%, 0, 0) scale(1.004); }
 }
 @keyframes baize {
   0%,

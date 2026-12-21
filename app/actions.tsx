@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { gsap } from 'gsap';
 import { Icon } from './icons';
 import type { Link } from './catalog';
 import type { RequestSpec } from './rules';
@@ -53,12 +54,33 @@ export function Panel({
   shift?: (delta: number) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const leaving = useRef(false);
+  const active = useRef<gsap.core.Tween | null>(null);
+  const dismiss = () => {
+    if (leaving.current) return;
+    const node = ref.current;
+    if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) { close(); return; }
+    leaving.current = true;
+    active.current?.kill();
+    // Keep the native top layer and its focus trap until the short exit ends.
+    active.current = gsap.to(node, { y: 5, opacity: 0, duration: .115, ease: 'power1.in', onComplete: close });
+  };
   useEffect(() => {
     const box = ref.current!;
     const who = document.activeElement as HTMLElement | null;
     box.showModal();
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!motion.matches) {
+      const distance = box.classList.contains('wide-panel') ? 4 : 9;
+      active.current = gsap.fromTo(box, { y: distance, opacity: .62 },
+        { y: 0, opacity: 1, duration: .22, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
+    const settle = () => { if (motion.matches) active.current?.progress(1); };
+    motion.addEventListener('change', settle);
     box.querySelector<HTMLButtonElement>('.close')?.focus({ preventScroll: true });
     return () => {
+      motion.removeEventListener('change', settle);
+      active.current?.kill();
       box.close();
       if (who?.isConnected) who.focus({ preventScroll: true });
     };
@@ -77,16 +99,16 @@ export function Panel({
       }}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        dismiss();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div className="panel-body">
         <div className="panel-title">
           <h2 id={id + '-heading'}>{title}</h2>
-          <button className="square close" type="button" onClick={close} aria-label="Закрыть">
+          <button className="square close" type="button" onClick={dismiss} aria-label="Закрыть">
             <Icon name="close" />
           </button>
         </div>

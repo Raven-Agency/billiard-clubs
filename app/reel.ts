@@ -12,22 +12,12 @@ type Pair = { x: number; y: number; width: number; height: number };
 type Patch = (t: number) => void;
 type StageLifetime = Reel & { redraw(): void };
 
-let suspended = false;
-export function rest() {
-  gsap.registerPlugin(ScrollTrigger);
-  if (!suspended && !ScrollTrigger.getAll().length) {
-    ScrollTrigger.disable(false, false);
-    suspended = true;
-  }
-}
 export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefined {
   const sheet = wrap.querySelector<HTMLElement>('.lens')!;
   const [forms, group, when] = scenes;
   if (!forms || !group || !when || !desktop()) return;
   gsap.registerPlugin(ScrollTrigger);
-  // Global re-enable would add another orientation listener on every preference
-  // switch. After the first teardown the same GSAP playhead follows the passive
-  // controller below, with the same measured origin, end and native scroll.
+  // Plugin registration is shared. Only this stage's trigger is owned here.
   const own = new AbortController();
   const { signal } = own;
   let instance: StageLifetime | undefined;
@@ -158,6 +148,8 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
     shared.style.cssText = 'left:0;top:0;width:' + start.width + 'px;transform-origin:0 0';
     sheet.append(shared);
     const track = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
+    track.addLabel('formats', holds[0]).addLabel('roll-to-player', a)
+      .addLabel('party', holds[1]).addLabel('hall-to-dusk', c).addLabel('visit', holds[2]);
     const clock = (idx: 0 | 1, x: number, y: number, ease = 'sine.inOut'): Clock => {
       const state = { value: 0 },
         at = phase(idx, x),
@@ -325,9 +317,8 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
     let at = scrollY + wrap.getBoundingClientRect().top;
     let lastP = -1;
     let chapter = -1;
-    function draw() {
+    function draw(p = cap((scrollY - at) / travel)) {
       if (document.hidden || signal.aborted) return;
-      const p = cap((scrollY - at) / travel);
       if (p === lastP) return;
       lastP = p;
       track.progress(p, true);
@@ -351,12 +342,12 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       }
       wrap.dataset.progress = mark(p);
     }
-    const trigger = suspended ? undefined : ScrollTrigger.create({
+    const trigger = ScrollTrigger.create({
       id: 'duplet:table',
       trigger: wrap,
       start: 'top top',
       end: () => '+=' + travel,
-      onUpdate: draw,
+      onUpdate: (self) => draw(self.progress),
       onRefresh() {
         at = scrollY + wrap.getBoundingClientRect().top;
         draw();
@@ -365,11 +356,9 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
     function update() {
       at = scrollY + wrap.getBoundingClientRect().top;
       lastP = -1;
-      trigger?.refresh();
+      trigger.refresh();
       draw();
     }
-    const handlers = new AbortController();
-    window.addEventListener('scroll', draw, { passive: true, signal: handlers.signal });
     draw();
     function seek(node: HTMLElement) {
       const i = scenes.findIndex((s) => s === node || s.contains(node));
@@ -415,8 +404,7 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       redraw: draw,
       align: draw,
       clear() {
-        handlers.abort();
-        trigger?.kill();
+        trigger.kill();
         track.kill();
         shared.remove();
         for (const [node, props] of saved) for (const property of props) node.style.removeProperty(property);
@@ -460,7 +448,6 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       const here = current(),
         rect = extent();
       instance?.clear();
-      rest();
       if (rect.bottom <= 1) window.scrollBy({ top: extent().bottom - rect.bottom, behavior: 'instant' });
       else if (rect.top < 0)
         window.scrollTo({ top: scrollY + here.getBoundingClientRect().top, behavior: 'instant' });
