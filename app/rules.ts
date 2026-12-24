@@ -3,6 +3,8 @@ export type Rate = {
   source: 'verified' | 'illustrative';
   title: string;
   rubles: number | null;
+  caption?: string;
+  quoteOnly?: boolean;
 };
 export type Intent = 'table' | 'join' | 'host' | 'visit';
 export type RequestSpec = {

@@ -9,8 +9,6 @@ import './motion.css';
 import './stills.css';
 import './light.css';
 import './booking.css';
-import { Icon } from './icons';
-import { Projection } from './performance';
 
 const curtainBoot = `(()=>{
   const root=document.documentElement;
@@ -68,29 +66,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: curtainBoot }} />
       </head>
       <body>
-        <div id="curtain" role="status" aria-busy="true">
-          <span className="logo" aria-hidden="true">
-            <Icon name="pool" />
-            <span className="glow">
-              <Icon name="pool" />
-            </span>
-          </span>
-          <span data-loading="">{site.name} · Готовим зал</span>
-          <span data-error="">
-            Не удалось открыть сайт полностью.{' '}
-            <button type="button" data-repeat="">
-              Повторить
-            </button>
-          </span>
-          <button type="button" data-emergency="">
-            Открыть доступную версию
-          </button>
-        </div>
         {children}
         <noscript>
           <p className="no-script">Для подготовки сообщения включите JavaScript.</p>
         </noscript>
-        <Projection />
+
       </body>
     </html>
   );

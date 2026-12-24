@@ -1,4 +1,5 @@
 'use client';
+import {contextFor} from './context-copy';
 import { useEffect, useState, useRef, type FormEvent } from 'react';
 import { Copy, Num, Options, Panel, requestEvent } from './actions';
 import { site } from './catalog';
@@ -104,7 +105,7 @@ function compose(spec: RequestSpec, f: Fields, rate?: Rate) {
   }
   return [greeting, activity, f.note.trim()].filter(Boolean).join('\n');
 }
-export function Inquiry({ rates }: { rates: Rate[] }) {
+export function Inquiry({ rates,business,question,mode }: { rates: Rate[]; business?:string;question?:string;mode?:string }) {
   const [purpose, select] = useState<RequestSpec | null>(null);
   const [form, setForm] = useState<Fields>(initial);
   const [step, advance] = useState<'options' | 'draft'>('options');
@@ -149,11 +150,21 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
   const spec = purpose;
   const { kind } = spec;
   const selected = rates.find((r) => r.id === form.game);
-  const draft = compose(spec, form, selected);
+  const local=contextFor(mode);
+  let draft = compose(spec, form, selected);
+  if(business) {
+    const details = [form.day && 'Дата: '+formattedDay(form.day),form.time && 'Время: '+form.time,form.note.trim()].filter(Boolean).join(' · ');
+    if(local) draft = 'Добрый день! Вопрос для '+business+'.\n'+question+'\n'+(selected?'Тема: '+selected.title+'. ':'')+(spec.context && spec.context!==selected?.title?'Интересует: '+spec.context+'. ':'')+(kind==='table'?'Участников: '+form.players+'; '+(mode==='stay'?'ночей: '+form.hours:mode==='gear'?'предметов для обсуждения: '+form.tables:'планируемая длительность: '+form.hours+' ч')+'. ':'')+(kind==='table'?' В условном примере: '+form.tables+' ст.; '+(mode==='stay'?form.hours+' ноч.':form.hours+' ч.')+'. ':'')+(form.floorId?'На иллюстративной схеме: '+floorSummary(form,form.game,rates)+'. Не реальная бронь. ':'')+[form.group,details].filter(Boolean).join(' · ');
+    else if(mode==='amenity') draft = 'Для '+business+'.\n'+question+'\nГостей: '+form.players+'; длительность визита: '+form.hours+' ч. '+(kind==='table'?'Пожелание по количеству столов: '+form.tables+'; доступность не подтверждена. ':'')+(form.floorId?'На сайте выбрана иллюстративная схема, реальное место уточним. ':'')+(selected?'Интересует: '+selected.title+'. ':'')+details;
+    else if(mode==='ticket' || mode==='school') draft = 'Добрый день! '+question+'\n'+(mode==='school'?'Хотим узнать о занятии':'Планируем визит по единому билету')+' ('+count(form.players,gamers)+'). '+(selected?'Дисциплина: '+selected.title+'. ':'')+details;
+    else draft = 'Для '+business+'.\n'+draft+(spec.kind==='table' && question?'\n'+question:'');
+    if(selected?.source==='illustrative') draft += '\nЭто интерес к примеру, а не подтверждённая услуга: подскажите, предлагаете ли вы такой вариант.';
+    if(form.floorId) draft = draft.replace(/Предпочтение по месту: [^\n]+/,'План на сайте иллюстративный. Какой реальный стол вы бы предложили?');
+  }
   const message = correction[draft] ?? draft;
   function update(patch: Partial<Fields>) {
     const revised = { ...form, ...patch };
-    revised.tableIds = matchTables(revised, revised.game).map(t => t.id).slice(0, revised.tables);
+    revised.tableIds = matchTables(revised, revised.game,business ? rates:undefined).map(t => t.id).slice(0, revised.tables);
     remembered.current[kind] = revised;
     setForm(revised);
     if (Object.keys(errors).length) setErrors(errorsFor(revised, kind));
@@ -178,7 +189,7 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
   return (
     <Panel
       id="inquiry"
-      title={step === 'draft' ? 'Что написать клубу?' : dialogTitles[kind]}
+      title={step === 'draft' ? (local?'Что написать '+local.recipient+'?':'Что написать клубу?') : local ? local.action : kind==='table'&&mode==='school'?'Что узнать о занятии?':kind==='table'&&(mode==='ticket'||mode==='amenity')?'Условия посещения':dialogTitles[kind]}
       variant={kind === 'table' && step === 'options' ? 'booking-panel' : ''}
       close={() => select(null)}
     >
@@ -193,24 +204,24 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                 </p>
               )}
               {spec.context && <p>{spec.context}</p>}
-              <Options label="Игра" value={form.game} choices={choices} set={(x) => put('game', x)} />
+              <Options label={local?.what ?? "Игра"} value={form.game} choices={choices} set={(x) => put('game', x)} />
               {kind === 'table' && (
                 <div className="fields triple">
                   <Num
-                    label="Игроки"
+                    label={local?'Участники':mode==='amenity'?'Гости':'Игроки'}
                     value={form.players}
                     set={(x) => put('players', x)}
                     start={1}
                     end={8}
                   />
                   <Num
-                    label="Столы"
+                    label={local?(mode==='gear'?'Предметы':'Столы на схеме'):mode==='amenity'?'Столы (пожелание)':'Столы'}
                     value={form.tables}
                     set={(x) => put('tables', x)}
                     start={1}
                     end={2}
                   />
-                  <Num label="Часы" value={form.hours} set={(x) => put('hours', x)} start={1} end={4} />
+                  <Num label={local?(mode==='stay'?'Ночи':mode==='gear'?'Часы игры':'Часы визита'):mode==='amenity'?'Часы визита':'Часы'} value={form.hours} set={(x) => put('hours', x)} start={1} end={4} />
                 </div>
               )}
               {kind === 'join' && (
@@ -286,10 +297,10 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                 />
               </label>
               {kind === 'table' && <p className="place-summary" aria-live="polite">
-                <span>Ваше место</span>{floorSummary(form, form.game) || 'Без предпочтений'}
+                <span>Ваше место</span>{floorSummary(form, form.game,business ? rates:undefined) || 'Без предпочтений'}
               </p>}
               </div>
-              {kind === 'table' && <FloorPlan value={form} game={form.game} rates={rates} limit={form.tables}
+              {kind === 'table' && <FloorPlan scoped={!!business} concept={local?.diagram} value={form} game={form.game} rates={rates} limit={form.tables}
                 chooseFloor={floorId => update({floorId, tableIds: floorId === form.floorId ? form.tableIds : []})}
                 chooseTable={(floorId, table) => {
                   const existing = floorId === form.floorId ? form.tableIds : [];
@@ -302,7 +313,7 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                 Составить сообщение
                 <Icon name="arrow" />
               </button>
-              <p className="note">Примеры игр и условий. Заявка не отправляется.</p></div>
+              <p className="note">{business ? "Демонстрационная схема, не план реального зала. Пожелания и примеры не бронируют место." : "Примеры игр и условий. Заявка не отправляется."}</p></div>
             </form>
           ) : (
             <div id="message-draft">
@@ -324,7 +335,7 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
               <p className="note">
                 Каналы показаны для примера. Вставьте текст сами в чат{' '}
                 {site.contact.channels.find((x) => x.id === channel)?.name}, когда узнаете контакт
-                клуба.
+                {local?'организации.':'клуба.'}
               </p>
               <div className="dialog-actions">
                 <button
@@ -338,7 +349,7 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                 <Copy key={channel} content={message} target="draft-text" />
               </div>
               {!message.trim() && <p role="status">Введите текст, чтобы его скопировать.</p>}
-              <p className="focus-note">{site.contact.reminder}</p>
+              <p className="focus-note">{local?'Ничего не отправлено. Это редактируемый черновик.':site.contact.reminder}</p>
             </div>
           )}
         </div>

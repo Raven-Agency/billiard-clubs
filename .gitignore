@@ -11,3 +11,16 @@ next-env.d.ts
 /ADAPTATION_GUIDE.md
 /assets-master/
 /evidence/
+
+# Private operator materials, never commit source evidence/business records
+/CLIENT_OUTREACH.html
+/CLIENT_SOURCE_REPORT.md
+/CLIENT_REGISTER.*
+/PLAN.md
+/TEMPLATE_MANIFEST.json
+/ADAPTATION_GUIDE.md
+/private/
+/qa/
+
+# Third-party brand images are private local overlays, not redistributable project assets.
+/public/client-art/

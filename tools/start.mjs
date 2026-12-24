@@ -1,0 +1,12 @@
+import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url), args=process.argv.slice(2);
+const hostOpt=args.findIndex(a=>a==='-H'||a==='--hostname');
+const requested=hostOpt>=0?args[hostOpt+1]:null;
+const platform=Boolean(process.env.VERCEL||process.env.NETLIFY||process.env.FLY_APP_NAME||process.env.RENDER||process.env.RAILWAY_ENVIRONMENT||process.env.PORT||process.env.RAVEN_DEMO_HOST);
+const loop=['127.0.0.1','localhost','::1'].includes(requested)||(!requested&&!platform);
+if(loop && !requested)args.push('-H','127.0.0.1');
+const child=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'start',...args],{stdio:'inherit',env:{...process.env,RAVEN_PRIVATE_PREVIEW:loop?'1':'0'}});
+for(const event of ['SIGINT','SIGTERM'])process.on(event,()=>child.kill(event));
+child.on('error',e=>{console.error(e.message);process.exit(1)});
+child.on('exit',code=>process.exit(code??0));

@@ -30,13 +30,19 @@ export const floors: PlanFloor[] = [
   },
 ];
 export type Preferences = { floorId: string; tableIds: string[] };
-export function matchTables(f: Preferences, game: string) {
-  const floor = floors.find(x => x.id === f.floorId);
-  return floor?.tables.filter(t => f.tableIds.includes(t.id) && (!game || t.game === game)) ?? [];
+export function slotGame(table:PlanTable,rates?:readonly {id:string}[]) {
+  if(!rates?.length || rates.some(r=>r.id===table.game)) return table.game;
+  const ids=rates.map(x=>x.id);
+  if(ids.includes('k8') && table.game==='pool')return 'k8';
+  return ids[(Number(table.label)-1)%ids.length];
 }
-export function floorSummary(f: Preferences, game: string) {
+export function matchTables(f: Preferences, game: string, rates?:readonly {id:string}[]) {
+  const floor = floors.find(x => x.id === f.floorId);
+  return floor?.tables.filter(t => f.tableIds.includes(t.id) && (!game || slotGame(t,rates) === game)) ?? [];
+}
+export function floorSummary(f: Preferences, game: string, rates?:readonly {id:string}[]) {
   const floor = floors.find(x => x.id === f.floorId);
   if (!floor) return '';
-  const tables = matchTables(f, game).map(t => '№' + t.label);
+  const tables = matchTables(f, game,rates).map(t => '№' + t.label);
   return [floor.label, tables.length ? (tables.length > 1 ? 'столы ' : 'стол ') + tables.join(', ') : 'без номера стола'].join(' · ');
 }

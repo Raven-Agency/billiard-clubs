@@ -19,7 +19,7 @@ export type Example = Item & {
 };
 export type Photo = Item & { scene: 'wide' | 'aisle' | 'still'; alt: string; caption: string };
 export type Match = Item & { title: string; desc: string; action: string; kind: 'join' | 'host' };
-export type Review = Item & { body: string };
+export type Review = Item & { body: string; citation?: string };
 export type Question = Item & { question: string; answer: string };
 export type Place = Item & {
   name: string;

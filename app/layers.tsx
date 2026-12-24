@@ -88,11 +88,11 @@ export function Sign({
     </>
   );
 }
-export function Brand() {
+export function Brand({name=site.name,logo}:{name?:string;logo?:string}={}) {
   return (
-    <a className="brand" href="#hero" aria-label={site.name + ', наверх'}>
-      <Icon name="pool" />
-      <span className="club-name">{site.name}</span>
+    <a className="brand" href="#hero" aria-label={name + ', наверх'}>
+      {logo ? <picture style={{display:"contents"}}><img className="demo-logo" src={logo} alt="" width={48} height={48} /></picture> : <Icon name="pool" />}
+      <span className="club-name">{name}</span>
     </a>
   );
 }
