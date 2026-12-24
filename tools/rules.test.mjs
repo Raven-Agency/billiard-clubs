@@ -37,3 +37,28 @@ test('Requests retain floor/discipline consistency, including a floor without ta
   assert.equal(floorSummary({floorId:'upper',tableIds:[]}, 'pool'), '2 этаж · без номера стола');
   assert.equal(floorSummary({floorId:'',tableIds:[]}, ''), '');
 });
+
+import { readFileSync, readdirSync } from 'node:fs';
+const clientDir = new URL('../clients/', import.meta.url);
+const profileKeys = readdirSync(clientDir, {withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name);
+const legacy = JSON.parse(readFileSync(new URL('../app/legacy-client-routes.json',import.meta.url), 'utf8'));
+test('One portable canonical directory per profile; the public technical key matches its directory', () => {
+  const identities=new Set();
+  for (const key of profileKeys) {
+    const {id,key:stored} = JSON.parse(readFileSync(new URL(key+'/profile.json',clientDir),'utf8'));
+    assert.match(key,/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.equal(stored,key);
+    assert.equal(key.split('-')[0],id);
+    assert.ok(!identities.has(id));
+    identities.add(id);
+  }
+});
+test('Every historical link maps directly to the same organization, never to an alias or another branch', () => {
+  const canonical = new Set(profileKeys);
+  for (const [old,target] of Object.entries(legacy)) {
+    assert.ok(!canonical.has(old));
+    assert.ok(canonical.has(target));
+    assert.equal(old.split(' — ')[0],target.split('-')[0]);
+    assert.doesNotMatch(old,/[/%?#\\]/);
+  }
+});

@@ -1,0 +1,55 @@
+{
+  "id": "1258",
+  "key": "1258-federatsiya-bilyardnogo-sporta-tatarstana",
+  "brand": "Школа ФБСРТ",
+  "top": "Занятия с тренером",
+  "offer": "Выберите дисциплину: в школе ведут занятия по русскому бильярду и пулу.",
+  "ask": "Как узнать условия занятия по моей дисциплине?",
+  "scope": "Обучение бильярду",
+  "mode": "school",
+  "geo": "Казань, Дементьева, 1, корпус 28А",
+  "contact": "",
+  "url": "https://fbsrt.ru/shkola-bilyarda",
+  "logo": "/client-art/1258/brand.webp",
+  "colors": [
+    "#91e7b0",
+    "#162d27",
+    "#101e19"
+  ],
+  "formats": [
+    {
+      "id": "pyramid",
+      "name": "Пирамида",
+      "icon": "pyramid"
+    },
+    {
+      "id": "pool",
+      "name": "Пул",
+      "icon": "pool"
+    }
+  ],
+  "rates": [
+    {
+      "id": "pyramid",
+      "source": "verified",
+      "title": "Пирамида",
+      "rubles": null,
+      "caption": "Условия занятия у тренера",
+      "quoteOnly": true
+    },
+    {
+      "id": "pool",
+      "source": "verified",
+      "title": "Пул",
+      "rubles": null,
+      "caption": "Условия занятия у тренера",
+      "quoteOnly": true
+    }
+  ],
+  "faq": [
+    "Как выбрать тренера?",
+    "Начните с дисциплины и своего опыта. У школы есть тренеры по пирамиде и пулу; место и время занятия уточните отдельно."
+  ],
+  "metric": null,
+  "rateNote": null
+}
